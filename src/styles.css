@@ -1,0 +1,181 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-electric: var(--electric);
+  --color-emerald: var(--emerald);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --radius: 0.75rem;
+
+  /* Brand */
+  --navy-deep: oklch(0.235 0.058 260);
+  --navy: oklch(0.30 0.07 260);
+  --electric: oklch(0.58 0.22 263);
+  --emerald: oklch(0.69 0.16 162);
+  --surface: oklch(0.985 0.005 250);
+  --ink: oklch(0.21 0.03 263);
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.03 263);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.03 263);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.03 263);
+  --primary: var(--navy-deep);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--navy-deep);
+  --muted: var(--surface);
+  --muted-foreground: oklch(0.5 0.02 260);
+  --accent: oklch(0.96 0.015 260);
+  --accent-foreground: var(--navy-deep);
+  --destructive: oklch(0.6 0.22 27);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.92 0.008 260);
+  --input: oklch(0.92 0.008 260);
+  --ring: var(--electric);
+
+  --gradient-hero: radial-gradient(1200px 600px at 20% 0%, color-mix(in oklab, var(--electric) 18%, transparent), transparent 60%),
+                   radial-gradient(900px 500px at 80% 10%, color-mix(in oklab, var(--emerald) 12%, transparent), transparent 60%);
+  --gradient-navy: linear-gradient(135deg, var(--navy-deep), oklch(0.32 0.09 263));
+  --gradient-brand: linear-gradient(135deg, var(--electric), oklch(0.65 0.18 200));
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -8px rgb(16 24 40 / 0.08);
+  --shadow-elev: 0 4px 12px rgb(16 24 40 / 0.06), 0 24px 60px -20px rgb(16 24 40 / 0.18);
+  --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--electric) 20%, transparent), 0 20px 60px -20px color-mix(in oklab, var(--electric) 35%, transparent);
+}
+
+.dark {
+  --background: oklch(0.18 0.03 263);
+  --foreground: oklch(0.98 0.005 250);
+  --card: oklch(0.22 0.04 263);
+  --card-foreground: oklch(0.98 0.005 250);
+  --popover: oklch(0.22 0.04 263);
+  --popover-foreground: oklch(0.98 0.005 250);
+  --primary: oklch(0.98 0.005 250);
+  --primary-foreground: var(--navy-deep);
+  --secondary: oklch(0.26 0.04 263);
+  --secondary-foreground: oklch(0.98 0.005 250);
+  --muted: oklch(0.26 0.04 263);
+  --muted-foreground: oklch(0.7 0.02 260);
+  --accent: oklch(0.26 0.04 263);
+  --accent-foreground: oklch(0.98 0.005 250);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: var(--electric);
+}
+
+@layer base {
+  *, *::before, *::after { border-color: var(--color-border); box-sizing: border-box; }
+  html, body, #root {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 1920px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  @media (min-width: 640px) { padding-left: 1.5rem; padding-right: 1.5rem; }
+  @media (min-width: 768px) { padding-left: 2rem; padding-right: 2rem; }
+}
+
+@utility text-gradient-brand {
+  background: linear-gradient(135deg, var(--electric), oklch(0.6 0.18 200));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility surface-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@utility glass-card {
+  background: color-mix(in oklab, white 85%, transparent);
+  backdrop-filter: saturate(160%) blur(14px);
+  border: 1px solid color-mix(in oklab, var(--ink) 8%, transparent);
+  box-shadow: var(--shadow-card);
+}
+
+@utility shadow-elev { box-shadow: var(--shadow-elev); }
+@utility shadow-card { box-shadow: var(--shadow-card); }
+@utility shadow-glow { box-shadow: var(--shadow-glow); }
+
+@utility hover-lift {
+  transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s;
+  &:hover { transform: translateY(-4px); box-shadow: var(--shadow-elev); }
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@utility animate-float { animation: float-soft 6s ease-in-out infinite; }
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
