@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, useInView, useMotionValue, useSpring, useTransform, AnimatePresence } from "motion/react";
 import {
   ArrowRight, Check, Sparkles, Zap, Bot, Building2, ShieldCheck, BarChart3, Workflow,
@@ -95,6 +96,7 @@ function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { theme, toggle } = useTheme();
+  const navigate = useNavigate();
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
@@ -143,6 +145,14 @@ function Nav() {
         </nav>
         <div className="hidden md:flex items-center gap-2">
           <button
+            onClick={() => navigate("/eshop")}
+            className={`h-8 rounded-lg px-3 text-xs font-semibold transition-all duration-300 hover:-translate-y-0.5 ${
+              isDark ? "bg-white/10 text-white hover:bg-white/20" : "bg-muted text-foreground border border-[var(--border)] hover:border-[var(--electric)]/40"
+            }`}
+          >
+            E-shop
+          </button>
+          <button
             onClick={toggle}
             aria-label="Toggle theme"
             className={`h-9 w-9 grid place-items-center rounded-full border transition-colors ${
@@ -190,6 +200,14 @@ function Nav() {
                 </a>
               ))}
               <div className="flex gap-2 pt-2">
+                <button
+                  onClick={() => navigate("/eshop")}
+                  className={`flex-1 inline-flex items-center justify-center h-8 rounded-lg px-3 text-xs font-semibold ${
+                    isDark ? "bg-white/10 text-white" : "bg-muted text-foreground border border-[var(--border)]"
+                  }`}
+                >
+                  E-shop
+                </button>
                 <button
                   onClick={toggle}
                   aria-label="Toggle theme"
