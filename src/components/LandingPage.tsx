@@ -17,9 +17,9 @@ const logoLight = { url: "/tradenxt-logo-light.svg" };
 const logoDark = { url: "/tradenxt-logo-dark.svg" };
 const CLIENT_LOGIN_URL = (import.meta.env.VITE_LOGIN_URL || "http://localhost:5175") + "/client-login"
 const VENDOR_LOGIN_URL = (import.meta.env.VITE_LOGIN_URL || "http://localhost:5175") + "/vendor-login";
-// e-Shop (Price Discovery Portal) — anonymous B2B catalogue + RFQ. Env-driven
-// like the login URLs; defaults to the eshop dev server (Vite port 5173).
-const ESHOP_URL = import.meta.env.VITE_ESHOP_URL || "http://localhost:5173";
+// e-Shop (Price Discovery Portal) — anonymous B2B catalogue + RFQ.
+// In single-origin deployment, eshop is served at /eshop/ from the same origin.
+const ESHOP_URL = import.meta.env.VITE_ESHOP_URL || "/eshop/";
 
 /* =========================================================================
    THEME
