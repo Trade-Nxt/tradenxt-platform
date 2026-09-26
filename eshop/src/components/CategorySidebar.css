@@ -1,0 +1,164 @@
+.cat-sidebar {
+  position: sticky;
+  top: calc(var(--header-h) + var(--s-6));
+  align-self: start;
+  width: 244px;
+  flex-shrink: 0;
+  /* Frosted floating island. */
+  background: var(--glass);
+  backdrop-filter: saturate(170%) blur(16px);
+  -webkit-backdrop-filter: saturate(170%) blur(16px);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md), inset 0 0 0 1px var(--glass-line);
+  padding: var(--s-3);
+  /* Cache the frosted layer so it composites instead of repainting on scroll. */
+  transform: translateZ(0);
+  /* Bound to the viewport so a long category list scrolls INSIDE the sidebar
+     instead of overflowing past the bottom (where items became unreachable).
+     The head stays put; only .cat-list scrolls. */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--header-h) - var(--s-6) - var(--s-5));
+  overflow: hidden;
+}
+
+.cat-sidebar-head {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: var(--s-2) var(--s-3) var(--s-3);
+}
+
+.cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* Internal scroll when categories exceed the sidebar height. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  /* room so the scrollbar doesn't sit on top of the active rail */
+  padding-right: 2px;
+}
+/* Slim, unobtrusive scrollbar for the category list. */
+.cat-list::-webkit-scrollbar { width: 8px; }
+.cat-list::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: var(--r-pill);
+}
+.cat-list::-webkit-scrollbar-track { background: transparent; }
+
+.cat-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background var(--t-fast) var(--ease-out-quart),
+    color var(--t-fast) var(--ease-out-quart);
+}
+.cat-item:hover { background: var(--mute-soft); color: var(--ink); }
+
+/* Gradient rail + tinted fill for the active category */
+.cat-item.active {
+  background: var(--gradient-soft);
+  color: var(--ink);
+}
+.cat-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  background: var(--gradient);
+}
+
+.cat-icon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  transition: color var(--t-fast) var(--ease-out-quart);
+}
+.cat-icon svg { width: 22px; height: 22px; }
+.cat-item:hover .cat-icon { color: var(--ink-2); }
+.cat-item.active .cat-icon { color: var(--accent-strong); }
+
+.cat-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.cat-count {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  background: var(--mute-soft);
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  transition: background var(--t-fast) var(--ease-out-quart),
+    color var(--t-fast) var(--ease-out-quart);
+}
+.cat-item.active .cat-count {
+  color: var(--accent-strong);
+  background: rgba(41, 182, 219, 0.14);
+}
+
+/* -- Mobile toggle: hidden on desktop -- */
+.cat-toggle {
+  display: none;
+  align-items: center;
+  gap: var(--s-2);
+  border: none;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  margin-bottom: var(--s-4);
+}
+.cat-toggle-active {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+@media (max-width: 900px) {
+  .cat-sidebar {
+    position: static;
+    margin-top: 0;
+    width: 100%;
+    max-height: 0;
+    padding: 0 var(--s-3);
+    overflow: hidden;
+    box-shadow: none;
+    transition: max-height var(--t-base) var(--ease-out-expo),
+      padding var(--t-base) var(--ease-out-expo);
+  }
+  .cat-sidebar.open {
+    max-height: 560px;
+    padding: var(--s-3);
+    box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--line);
+    margin-bottom: var(--s-4);
+  }
+  .cat-toggle { display: flex; width: 100%; }
+}

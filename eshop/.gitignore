@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+
+# Local env (may hold the Turnstile key once configured)
+.env
+.env.local

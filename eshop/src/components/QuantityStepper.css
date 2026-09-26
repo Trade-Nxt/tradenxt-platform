@@ -1,0 +1,52 @@
+.qty {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* Minimal circular ghost buttons with scale-press feedback */
+.qty-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background var(--t-fast) var(--ease-out-quart),
+    box-shadow var(--t-fast) var(--ease-out-quart),
+    transform 90ms var(--spring);
+}
+.qty-btn:hover { background: var(--mute-soft); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.qty-btn:active { transform: scale(0.9); }
+
+.qty-field {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 56px;
+  justify-content: center;
+}
+.qty-input {
+  border: none;
+  outline: none;
+  width: 36px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--ink);
+  padding: 4px 0;
+}
+.qty-uom {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 560px) {
+  .qty-btn { width: 44px; height: 44px; } /* touch target */
+}

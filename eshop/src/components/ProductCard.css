@@ -1,0 +1,167 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md), inset 0 0 0 1px var(--line);
+  transition: box-shadow var(--t-base) var(--ease-out-expo),
+    transform var(--t-base) var(--ease-out-expo);
+  will-change: transform;
+}
+/* Pronounced lift on hover for clear depth separation */
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--line-strong);
+}
+
+/* -- Icon area: soft neutral backdrop, line-art icon scales on hover -- */
+.card-media {
+  position: relative;
+  height: 148px;
+  background: radial-gradient(120% 100% at 50% 0%, var(--surface-3), var(--surface-2));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.card-media-icon {
+  color: var(--ink-3);
+  width: 56px;
+  height: 56px;
+  transition: transform var(--t-slow) var(--ease-out-expo),
+    color var(--t-slow) var(--ease-out-expo);
+}
+.card:hover .card-media-icon {
+  transform: scale(1.08);
+  color: var(--accent);
+}
+.card-media-badge {
+  position: absolute;
+  top: var(--s-3);
+  left: var(--s-3);
+}
+
+.card-body {
+  padding: var(--s-4) var(--s-5) 0;
+  flex: 1;
+}
+
+.card-brand {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.card-name {
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+  margin: var(--s-2) 0 var(--s-1);
+}
+.card-code {
+  font-size: 11px;
+  color: var(--ink-4);
+}
+
+/* -- Specs: 2 visible by default, rest revealed on hover/expand -- */
+.card-specs {
+  list-style: none;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.card-specs li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13px;
+  gap: var(--s-3);
+}
+.spec-k { color: var(--ink-3); }
+.spec-v { color: var(--ink); font-weight: 600; }
+
+.card-specs li.spec-extra {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin: 0;
+  transition: max-height var(--t-base) var(--ease-out-expo),
+    opacity var(--t-base) var(--ease-out-quart),
+    margin var(--t-base) var(--ease-out-expo);
+}
+.card:hover .card-specs li.spec-extra,
+.card:focus-within .card-specs li.spec-extra {
+  max-height: 28px;
+  opacity: 1;
+}
+
+.card-terms {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.card-terms strong { color: var(--ink-2); font-weight: 600; }
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+}
+.card-quote {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.card-quote-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.card-quote-sub {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* -- Morphing add button: label -> checkmark + pulse -- */
+.add-btn {
+  position: relative;
+  min-width: 120px;
+  overflow: hidden;
+}
+.add-btn .add-label,
+.add-btn .add-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity var(--t-fast) var(--ease-out-quart),
+    transform var(--t-base) var(--spring);
+}
+.add-btn .add-check {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.6);
+}
+.add-btn.added .add-label { opacity: 0; transform: scale(0.6); }
+.add-btn.added .add-check { opacity: 1; transform: scale(1); }
+.add-btn.added {
+  animation: add-pulse 460ms var(--spring);
+}
+@keyframes add-pulse {
+  0% { box-shadow: 0 1px 2px var(--accent-glow); }
+  45% { box-shadow: 0 0 0 6px var(--accent-soft); }
+  100% { box-shadow: 0 1px 2px var(--accent-glow); }
+}
+

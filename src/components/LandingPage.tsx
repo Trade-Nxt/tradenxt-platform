@@ -9,12 +9,16 @@ import {
   Gauge, CalendarClock, GitBranch, Layers3,
   PenTool, SprayCan, Coffee, Gift, Cookie, Refrigerator, Mouse, Wrench, Leaf,
   HardHat, Footprints, Megaphone, Shirt, Lightbulb, PartyPopper, Armchair,
+  Store,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 const logoLight = { url: "/tradenxt-logo-light.svg" };
 const logoDark = { url: "/tradenxt-logo-dark.svg" };
 const CLIENT_LOGIN_URL = (import.meta.env.VITE_LOGIN_URL || "http://localhost:5175") + "/client-login"
 const VENDOR_LOGIN_URL = (import.meta.env.VITE_LOGIN_URL || "http://localhost:5175") + "/vendor-login";
+// e-Shop (Price Discovery Portal) — anonymous B2B catalogue + RFQ. Env-driven
+// like the login URLs; defaults to the eshop dev server (Vite port 5173).
+const ESHOP_URL = import.meta.env.VITE_ESHOP_URL || "http://localhost:5173";
 
 /* =========================================================================
    THEME
@@ -153,6 +157,9 @@ function Nav() {
           >
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
+          <a href={ESHOP_URL} className="inline-flex items-center gap-1.5 justify-center h-8 rounded-lg px-3 text-xs font-semibold text-white transition-all duration-300 hover:brightness-110 hover:-translate-y-0.5" style={{background: "var(--emerald)"}}>
+            <Store className="h-3.5 w-3.5" /> e-Shop
+          </a>
           <a href={CLIENT_LOGIN_URL} className="inline-flex items-center justify-center h-8 rounded-lg px-3 text-xs font-semibold text-indigo-700 transition-all duration-300 hover:brightness-110 hover:-translate-y-0.5" style={{background: "linear-gradient(135deg, #ede9fe, #f5f3ff)"}}>
             Client Login
           </a>
@@ -199,6 +206,9 @@ function Nav() {
                 >
                   {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                 </button>
+                <a href={ESHOP_URL} className="flex-1 inline-flex items-center gap-1.5 justify-center h-8 rounded-lg px-3 text-xs font-semibold text-white transition-all duration-300" style={{background: "var(--emerald)"}}>
+                  <Store className="h-3.5 w-3.5" /> e-Shop
+                </a>
                 <a href={CLIENT_LOGIN_URL} className="flex-1 inline-flex items-center justify-center h-8 rounded-lg px-3 text-xs font-semibold text-indigo-700 transition-all duration-300" style={{background: "linear-gradient(135deg, #ede9fe, #f5f3ff)"}}>
                   Client Login
                 </a>
@@ -368,6 +378,9 @@ function Hero() {
               </a>
               <a href="#platform" className="inline-flex items-center justify-center h-11 rounded-lg px-6 text-sm font-semibold text-[var(--navy-deep)] bg-white border border-[var(--border)] transition-all duration-300 hover:border-[var(--electric)]/40 hover:-translate-y-0.5">
                 Explore Platform
+              </a>
+              <a href={ESHOP_URL} className="inline-flex items-center justify-center gap-2 h-11 rounded-lg px-6 text-sm font-semibold text-white transition-all duration-300 hover:brightness-110 hover:-translate-y-0.5" style={{background: "var(--emerald)"}}>
+                <Store className="h-4 w-4" /> Browse e-Shop
               </a>
               <a href={CLIENT_LOGIN_URL} className="inline-flex items-center justify-center h-11 rounded-lg px-6 text-sm font-semibold text-indigo-700 transition-all duration-300 hover:brightness-110 hover:-translate-y-0.5" style={{background: "linear-gradient(135deg, #ede9fe, #f5f3ff)"}}>
                 Client Login
