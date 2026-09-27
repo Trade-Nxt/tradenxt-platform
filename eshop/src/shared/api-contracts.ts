@@ -34,6 +34,7 @@ export interface Product {
   stock: StockStatus
   specs: Spec[]
   accent: string
+  imageUrl: string | null
 }
 
 export interface CartLine {

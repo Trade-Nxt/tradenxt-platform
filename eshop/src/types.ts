@@ -27,6 +27,8 @@ export interface Product {
   specs: Spec[]
   /** Placeholder image accent color (no external assets needed) */
   accent: string
+  /** Product image URL (null if no image available) */
+  imageUrl: string | null
 }
 
 export interface CartLine {

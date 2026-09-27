@@ -1,167 +1,238 @@
+/* Product Card - TradeNXT Style - Vertical/Narrow */
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   background: var(--surface);
-  border-radius: var(--r-lg);
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: var(--shadow-md), inset 0 0 0 1px var(--line);
+  border: 1px solid var(--line);
   transition: box-shadow var(--t-base) var(--ease-out-expo),
     transform var(--t-base) var(--ease-out-expo);
   will-change: transform;
-}
-/* Pronounced lift on hover for clear depth separation */
-.card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--line-strong);
+  height: 100%;
 }
 
-/* -- Icon area: soft neutral backdrop, line-art icon scales on hover -- */
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.12);
+}
+
+/* Stock badge - positioned top left */
+.card-stock-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+}
+
+/* Image placeholder area */
 .card-media {
   position: relative;
-  height: 148px;
-  background: radial-gradient(120% 100% at 50% 0%, var(--surface-3), var(--surface-2));
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.card-media-icon {
-  color: var(--ink-3);
-  width: 56px;
-  height: 56px;
-  transition: transform var(--t-slow) var(--ease-out-expo),
-    color var(--t-slow) var(--ease-out-expo);
-}
-.card:hover .card-media-icon {
-  transform: scale(1.08);
-  color: var(--accent);
-}
-.card-media-badge {
-  position: absolute;
-  top: var(--s-3);
-  left: var(--s-3);
+  height: 120px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
 }
 
+.card-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+}
+
+.card-media-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #94a3b8;
+}
+
+.card-media-placeholder svg {
+  width: 40px;
+  height: 40px;
+  opacity: 0.4;
+}
+
+.card-media-placeholder span {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Card body */
 .card-body {
-  padding: var(--s-4) var(--s-5) 0;
+  padding: 12px;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
 }
 
 .card-brand {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
 }
 
 .card-name {
-  font-size: 16px;
+  font-size: 13px;
   line-height: 1.35;
   font-weight: 600;
-  margin: var(--s-2) 0 var(--s-1);
-}
-.card-code {
-  font-size: 11px;
-  color: var(--ink-4);
-}
-
-/* -- Specs: 2 visible by default, rest revealed on hover/expand -- */
-.card-specs {
-  list-style: none;
-  margin: var(--s-4) 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-}
-.card-specs li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-size: 13px;
-  gap: var(--s-3);
-}
-.spec-k { color: var(--ink-3); }
-.spec-v { color: var(--ink); font-weight: 600; }
-
-.card-specs li.spec-extra {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  margin: 0;
-  transition: max-height var(--t-base) var(--ease-out-expo),
-    opacity var(--t-base) var(--ease-out-quart),
-    margin var(--t-base) var(--ease-out-expo);
-}
-.card:hover .card-specs li.spec-extra,
-.card:focus-within .card-specs li.spec-extra {
-  max-height: 28px;
-  opacity: 1;
-}
-
-.card-terms {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  font-size: 12px;
-  color: var(--ink-3);
-  margin-top: var(--s-4);
-  padding-top: var(--s-3);
-  border-top: 1px solid var(--line);
-}
-.card-terms strong { color: var(--ink-2); font-weight: 600; }
-
-.card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  padding: var(--s-4) var(--s-5) var(--s-5);
-}
-.card-quote {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.3;
-}
-.card-quote-label {
-  font-size: 14px;
-  font-weight: 600;
   color: var(--ink);
-}
-.card-quote-sub {
-  font-size: 11px;
-  color: var(--ink-3);
-}
-
-/* -- Morphing add button: label -> checkmark + pulse -- */
-.add-btn {
-  position: relative;
-  min-width: 120px;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.add-btn .add-label,
-.add-btn .add-check {
+
+.card-uom {
+  font-weight: 400;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.card-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #64748b;
+  margin: 2px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.see-more {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #0ea5e9;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline;
+}
+
+.see-more:hover {
+  text-decoration: underline;
+}
+
+/* Category tag */
+.card-category-tag {
+  display: inline-block;
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 11px;
+  color: #0ea5e9;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-category-tag:hover {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Card footer */
+.card-foot {
+  padding: 0 12px 12px;
+  flex-shrink: 0;
+}
+
+/* Add to Enquiry button - gradient style */
+.card-add-btn {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 50%, #3b82f6 100%);
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.card-add-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+}
+
+.card-add-btn:active {
+  transform: translateY(0);
+}
+
+.card-add-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.card-add-btn .add-label,
+.card-add-btn .add-check {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: opacity var(--t-fast) var(--ease-out-quart),
-    transform var(--t-base) var(--spring);
+  transition: opacity 0.2s ease, transform 0.3s ease;
 }
-.add-btn .add-check {
+
+.card-add-btn .add-check {
   position: absolute;
   inset: 0;
   justify-content: center;
   opacity: 0;
-  transform: scale(0.6);
-}
-.add-btn.added .add-label { opacity: 0; transform: scale(0.6); }
-.add-btn.added .add-check { opacity: 1; transform: scale(1); }
-.add-btn.added {
-  animation: add-pulse 460ms var(--spring);
-}
-@keyframes add-pulse {
-  0% { box-shadow: 0 1px 2px var(--accent-glow); }
-  45% { box-shadow: 0 0 0 6px var(--accent-soft); }
-  100% { box-shadow: 0 1px 2px var(--accent-glow); }
+  transform: scale(0.8);
 }
 
+.card-add-btn.added .add-label {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.card-add-btn.added .add-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.card-add-btn.added {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+/* Quantity stepper in card */
+.card-foot .qty-stepper {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Reveal animation */
+.card.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.card.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* Stock badge smaller */
+.card-stock-badge .pill {
+  font-size: 10px;
+  padding: 3px 8px;
+}

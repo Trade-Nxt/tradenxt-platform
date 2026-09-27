@@ -46,6 +46,7 @@ function generateProducts(): Product[] {
         { label: 'Fragrance', value: 'Lavender' },
       ],
       accent: '#9b59b6',
+      imageUrl: null,
     },
     {
       itemCode: 'HK-AF-002',
@@ -63,6 +64,7 @@ function generateProducts(): Product[] {
         { label: 'Fragrance', value: 'Ocean Breeze' },
       ],
       accent: '#3498db',
+      imageUrl: null,
     },
     // Housekeeping - Cleaning Chemicals - Surface Cleaners
     {
@@ -81,6 +83,7 @@ function generateProducts(): Product[] {
         { label: 'pH', value: 'Neutral' },
       ],
       accent: '#27ae60',
+      imageUrl: null,
     },
     {
       itemCode: 'HK-SC-002',
@@ -98,6 +101,7 @@ function generateProducts(): Product[] {
         { label: 'Type', value: 'Spray' },
       ],
       accent: '#2980b9',
+      imageUrl: null,
     },
     // Housekeeping - Mops & Dust Control
     {
@@ -116,6 +120,7 @@ function generateProducts(): Product[] {
         { label: 'Handle', value: 'Aluminum' },
       ],
       accent: '#e74c3c',
+      imageUrl: null,
     },
     {
       itemCode: 'HK-MOP-002',
@@ -133,6 +138,7 @@ function generateProducts(): Product[] {
         { label: 'Material', value: 'Microfiber' },
       ],
       accent: '#e67e22',
+      imageUrl: null,
     },
     // Safety - Hand Protection
     {
@@ -151,6 +157,7 @@ function generateProducts(): Product[] {
         { label: 'Cut level', value: '5' },
       ],
       accent: '#3b6fc6',
+      imageUrl: null,
     },
     {
       itemCode: 'SAF-HP-002',
@@ -168,6 +175,7 @@ function generateProducts(): Product[] {
         { label: 'Material', value: 'Nitrile' },
       ],
       accent: '#1abc9c',
+      imageUrl: null,
     },
     // Safety - Eye Protection
     {
@@ -186,6 +194,7 @@ function generateProducts(): Product[] {
         { label: 'Standard', value: 'EN166' },
       ],
       accent: '#f39c12',
+      imageUrl: null,
     },
     // Safety - Head Protection
     {
@@ -204,6 +213,7 @@ function generateProducts(): Product[] {
         { label: 'Shell', value: 'HDPE' },
       ],
       accent: '#f1c40f',
+      imageUrl: null,
     },
     // Fasteners - Bolts & Screws
     {
@@ -222,6 +232,7 @@ function generateProducts(): Product[] {
         { label: 'Thread', value: 'M8 × 1.25' },
       ],
       accent: '#c65d3b',
+      imageUrl: null,
     },
     {
       itemCode: 'FST-BS-002',
@@ -239,6 +250,7 @@ function generateProducts(): Product[] {
         { label: 'Head', value: 'Hex washer' },
       ],
       accent: '#95a5a6',
+      imageUrl: null,
     },
     // Fasteners - Nuts & Washers
     {
@@ -257,6 +269,7 @@ function generateProducts(): Product[] {
         { label: 'Grade', value: '8' },
       ],
       accent: '#7f8c8d',
+      imageUrl: null,
     },
     // Power Tools - Drills
     {
@@ -275,6 +288,7 @@ function generateProducts(): Product[] {
         { label: 'Chuck', value: '13 mm' },
       ],
       accent: '#2f7d6b',
+      imageUrl: null,
     },
     {
       itemCode: 'PWR-DRL-002',
@@ -292,6 +306,7 @@ function generateProducts(): Product[] {
         { label: 'Chuck', value: '13 mm' },
       ],
       accent: '#16a085',
+      imageUrl: null,
     },
     // Power Tools - Grinders
     {
@@ -310,6 +325,7 @@ function generateProducts(): Product[] {
         { label: 'Disc', value: '4" (100mm)' },
       ],
       accent: '#d35400',
+      imageUrl: null,
     },
     // Electrical - Cables
     {
@@ -328,6 +344,7 @@ function generateProducts(): Product[] {
         { label: 'Rating', value: '450/750V' },
       ],
       accent: '#5b4bb0',
+      imageUrl: null,
     },
     {
       itemCode: 'ELE-CBL-002',
@@ -345,6 +362,7 @@ function generateProducts(): Product[] {
         { label: 'Rating', value: '450/750V' },
       ],
       accent: '#c0392b',
+      imageUrl: null,
     },
     // Electrical - Switches
     {
@@ -363,6 +381,7 @@ function generateProducts(): Product[] {
         { label: 'Curve', value: 'C' },
       ],
       accent: '#34495e',
+      imageUrl: null,
     },
   ]
 
@@ -378,6 +397,7 @@ function generateProducts(): Product[] {
         itemCode: `${base.itemCode}-V${i + 1}`,
         name: `${base.name} — ${variant}`,
         stock: i % 3 === 0 ? 'low_stock' : i % 5 === 0 ? 'made_to_order' : 'in_stock',
+        imageUrl: null,
       })
     }
   }
