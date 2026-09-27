@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import type { Product } from '../types'
 import { ProductCard } from '../components/ProductCard'
 import { FilterBar } from '../components/FilterBar'
@@ -15,6 +16,11 @@ interface Props {
   category: string
   onSelectCategory: (c: string) => void
 }
+
+// Number of columns in the grid (must match CSS)
+const COLUMNS = 3
+const CARD_HEIGHT = 380 // Approximate card height in pixels
+const GAP = 24 // Gap between cards
 
 export function Catalogue({
   products,
@@ -58,7 +64,11 @@ export function Catalogue({
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
     return products.filter((p) => {
-      const inCat = category === 'All' || p.category === category
+      // Hierarchical category matching: 
+      // If "Parent" is selected, match "Parent", "Parent > Child", "Parent > Child > Grandchild"
+      const inCat = category === 'All' || 
+        p.category === category || 
+        p.category.startsWith(category + ' > ')
       if (!inCat) return false
       if (!q) return true
       return (
@@ -70,8 +80,26 @@ export function Catalogue({
     })
   }, [query, category, products])
 
-  // Cross-fade the grid when filter/query changes: briefly drop opacity, then
-  // swap content and fade back in. Keyed remount restarts card reveals.
+  // Group results into rows for virtualization
+  const rows = useMemo(() => {
+    const r: Product[][] = []
+    for (let i = 0; i < results.length; i += COLUMNS) {
+      r.push(results.slice(i, i + COLUMNS))
+    }
+    return r
+  }, [results])
+
+  // Virtualization setup
+  const parentRef = useRef<HTMLDivElement>(null)
+  
+  const rowVirtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => CARD_HEIGHT + GAP,
+    overscan: 3, // Render 3 extra rows above/below viewport
+  })
+
+  // Cross-fade the grid when filter/query changes
   const [fading, setFading] = useState(false)
   const [gridKey, setGridKey] = useState(0)
   const first = useRef(true)
@@ -86,6 +114,11 @@ export function Catalogue({
       setFading(false)
     }, 160)
     return () => clearTimeout(t)
+  }, [query, category])
+
+  // Scroll to top when filter changes
+  useEffect(() => {
+    parentRef.current?.scrollTo({ top: 0, behavior: 'instant' })
   }, [query, category])
 
   return (
@@ -139,17 +172,57 @@ export function Catalogue({
               <p>Try a different term or clear the filters.</p>
             </div>
           ) : (
-            <div className={`grid ${fading ? 'fading' : ''}`} key={gridKey}>
-              {results.map((p, i) => (
-                <ProductCard key={p.itemCode} product={p} index={i} />
-              ))}
+            <div 
+              ref={parentRef}
+              className={`grid-container ${fading ? 'fading' : ''}`} 
+              key={gridKey}
+            >
+              <div
+                className="grid-virtual"
+                style={{
+                  height: `${rowVirtualizer.getTotalSize()}px`,
+                  position: 'relative',
+                }}
+              >
+                {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                  const row = rows[virtualRow.index]
+                  return (
+                    <div
+                      key={virtualRow.key}
+                      className="grid-row"
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        transform: `translateY(${virtualRow.start}px)`,
+                      }}
+                    >
+                      {row.map((p, colIndex) => (
+                        <ProductCard 
+                          key={p.itemCode} 
+                          product={p} 
+                          index={virtualRow.index * COLUMNS + colIndex} 
+                        />
+                      ))}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+          
+          {/* Results count */}
+          {!loading && results.length > 0 && (
+            <div className="results-count">
+              Showing {results.length} product{results.length !== 1 ? 's' : ''}
             </div>
           )}
         </div>
       </div>
 
       <footer className="container footer">
-        <span>© TradeNXT™ — Price Discovery Portal. Frontend demo, no prices in the payload.</span>
+        <span>© TradeNXT™ — Price Discovery Portal.</span>
         <span>Cart stored locally in your browser.</span>
       </footer>
     </main>

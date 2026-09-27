@@ -2,7 +2,7 @@
   position: sticky;
   top: calc(var(--header-h) + var(--s-6));
   align-self: start;
-  width: 244px;
+  width: 280px;
   flex-shrink: 0;
   /* Frosted floating island. */
   background: var(--glass);
@@ -24,18 +24,36 @@
 
 .cat-sidebar-head {
   flex-shrink: 0;
-  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--ink);
   padding: var(--s-2) var(--s-3) var(--s-3);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--s-2);
+}
+
+.cat-clear {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: color var(--t-fast);
+}
+.cat-clear:hover {
+  color: var(--accent-strong);
+  text-decoration: underline;
 }
 
 .cat-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   /* Internal scroll when categories exceed the sidebar height. */
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -44,7 +62,7 @@
   padding-right: 2px;
 }
 /* Slim, unobtrusive scrollbar for the category list. */
-.cat-list::-webkit-scrollbar { width: 8px; }
+.cat-list::-webkit-scrollbar { width: 6px; }
 .cat-list::-webkit-scrollbar-thumb {
   background: var(--line-strong);
   border-radius: var(--r-pill);
@@ -55,18 +73,19 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-2);
   width: 100%;
   border: none;
   background: transparent;
   color: var(--ink-2);
   text-align: left;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-radius: var(--r-sm);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   transition: background var(--t-fast) var(--ease-out-quart),
     color var(--t-fast) var(--ease-out-quart);
+  cursor: pointer;
 }
 .cat-item:hover { background: var(--mute-soft); color: var(--ink); }
 
@@ -74,50 +93,93 @@
 .cat-item.active {
   background: var(--gradient-soft);
   color: var(--ink);
+  font-weight: 600;
 }
 .cat-item.active::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 8px;
-  bottom: 8px;
+  top: 6px;
+  bottom: 6px;
   width: 3px;
   border-radius: 0 var(--r-pill) var(--r-pill) 0;
   background: var(--gradient);
 }
 
+/* Parent with active child - subtle highlight */
+.cat-item.has-active-child {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .cat-icon {
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
   color: var(--ink-3);
   transition: color var(--t-fast) var(--ease-out-quart);
 }
-.cat-icon svg { width: 22px; height: 22px; }
+.cat-icon svg { width: 18px; height: 18px; }
 .cat-item:hover .cat-icon { color: var(--ink-2); }
 .cat-item.active .cat-icon { color: var(--accent-strong); }
 
 .cat-label {
   flex: 1;
   min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cat-expand {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-3);
+  transition: transform var(--t-fast) var(--ease-out-quart);
+}
+.cat-expand.expanded {
+  transform: rotate(180deg);
 }
 
 .cat-count {
   flex-shrink: 0;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-3);
-  background: var(--mute-soft);
-  padding: 2px 8px;
-  border-radius: var(--r-pill);
-  transition: background var(--t-fast) var(--ease-out-quart),
-    color var(--t-fast) var(--ease-out-quart);
+  margin-left: auto;
+  transition: color var(--t-fast) var(--ease-out-quart);
 }
 .cat-item.active .cat-count {
   color: var(--accent-strong);
-  background: rgba(41, 182, 219, 0.14);
+}
+
+/* Subcategory children container */
+.cat-children {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cat-children .cat-item {
+  font-size: 12px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  color: var(--ink-3);
+}
+.cat-children .cat-item:hover {
+  color: var(--ink-2);
+}
+.cat-children .cat-item.active {
+  color: var(--ink);
+}
+
+/* Nested children - even smaller */
+.cat-children .cat-children .cat-item {
+  font-size: 11px;
 }
 
 /* -- Mobile toggle: hidden on desktop -- */

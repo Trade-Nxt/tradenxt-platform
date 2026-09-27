@@ -85,7 +85,7 @@ export function Header({ onOpenEnquiry, query, onQuery }: Props) {
       <div className="container header-inner">
         {/* -- Logo lockup + portal title on the left -- */}
         <div className="portal-title">
-          <a className="brand" href="#top" aria-label="TradeNXT home">
+          <a className="brand" href="/" aria-label="TradeNXT home">
             <img
               className="brand-logo"
               // Base-aware so the logo resolves whether the app is served at
