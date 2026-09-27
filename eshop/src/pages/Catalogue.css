@@ -74,9 +74,9 @@
 
 .grid-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s-5);
-  padding-bottom: var(--s-5);
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .results-count {
@@ -88,13 +88,25 @@
   margin-top: var(--s-4);
 }
 
+@media (max-width: 1400px) {
+  .grid-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 @media (max-width: 1100px) {
+  .grid-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 800px) {
   .grid-row {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 500px) {
   .grid-row {
     grid-template-columns: 1fr;
   }

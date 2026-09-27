@@ -18,9 +18,9 @@ interface Props {
 }
 
 // Number of columns in the grid (must match CSS)
-const COLUMNS = 3
-const CARD_HEIGHT = 380 // Approximate card height in pixels
-const GAP = 24 // Gap between cards
+const COLUMNS = 5
+const CARD_HEIGHT = 340 // Approximate card height in pixels
+const GAP = 12 // Gap between cards
 
 export function Catalogue({
   products,
@@ -209,13 +209,6 @@ export function Catalogue({
                   )
                 })}
               </div>
-            </div>
-          )}
-          
-          {/* Results count */}
-          {!loading && results.length > 0 && (
-            <div className="results-count">
-              Showing {results.length} product{results.length !== 1 ? 's' : ''}
             </div>
           )}
         </div>
