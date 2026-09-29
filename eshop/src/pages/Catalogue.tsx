@@ -198,11 +198,10 @@ export function Catalogue({
                         transform: `translateY(${virtualRow.start}px)`,
                       }}
                     >
-                      {row.map((p, colIndex) => (
+                      {row.map((p) => (
                         <ProductCard 
                           key={p.itemCode} 
                           product={p} 
-                          index={virtualRow.index * COLUMNS + colIndex} 
                         />
                       ))}
                     </div>

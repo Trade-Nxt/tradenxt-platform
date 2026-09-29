@@ -3,16 +3,12 @@ import type { Product } from '../types'
 import { useCart } from '../cart/CartContext'
 import { StockBadge } from './StockBadge'
 import { QuantityStepper } from './QuantityStepper'
-import { useReveal } from '../hooks/useReveal'
 import './ProductCard.css'
 
-export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
+export function ProductCard({ product }: { product: Product }) {
   const { qtyFor, add, setQty } = useCart()
   const qty = qtyFor(product.itemCode)
   const inCart = qty > 0
-
-  // Staggered fade-up on scroll into view.
-  const { ref, visible, style } = useReveal<HTMLElement>(Math.min(index * 50, 400))
 
   // Brief "added" morph before the stepper takes over.
   const [justAdded, setJustAdded] = useState(false)
@@ -38,11 +34,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
     : product.shortDescription
 
   return (
-    <article
-      ref={ref}
-      className={`card reveal ${visible ? 'is-visible' : ''}`}
-      style={style}
-    >
+    <article className="card">
       {/* Stock badge - top left */}
       <div className="card-stock-badge">
         <StockBadge status={product.stock} />
