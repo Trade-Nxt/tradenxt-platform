@@ -69,33 +69,95 @@
 }
 .cat-list::-webkit-scrollbar-track { background: transparent; }
 
+/* Category item wrapper - contains checkbox + item button */
+.cat-item-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--r-sm);
+  transition: background var(--t-fast) var(--ease-out-quart);
+}
+.cat-item-wrapper:hover {
+  background: var(--mute-soft);
+}
+.cat-item-wrapper.active {
+  background: var(--gradient-soft);
+}
+
+/* Squircle checkbox */
+.cat-checkbox {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin-left: 6px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cat-checkbox-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px; /* squircle shape */
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+  color: white;
+  transition: all var(--t-fast) var(--ease-out-quart);
+}
+
+.cat-checkbox:hover .cat-checkbox-box {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.cat-checkbox-box.checked {
+  background: var(--gradient);
+  border-color: transparent;
+}
+
+.cat-checkbox-box.checked svg {
+  animation: check-pop 0.2s var(--ease-out-quart);
+}
+
+@keyframes check-pop {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
 .cat-item {
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   color: var(--ink-2);
   text-align: left;
-  padding: 8px 12px;
+  padding: 8px 12px 8px 8px;
   border-radius: var(--r-sm);
   font-size: 13px;
   font-weight: 500;
-  transition: background var(--t-fast) var(--ease-out-quart),
-    color var(--t-fast) var(--ease-out-quart);
+  transition: color var(--t-fast) var(--ease-out-quart);
   cursor: pointer;
 }
-.cat-item:hover { background: var(--mute-soft); color: var(--ink); }
+.cat-item:hover { color: var(--ink); }
 
 /* Gradient rail + tinted fill for the active category */
 .cat-item.active {
-  background: var(--gradient-soft);
   color: var(--ink);
   font-weight: 600;
 }
-.cat-item.active::before {
+.cat-item-wrapper.active::before {
   content: '';
   position: absolute;
   left: 0;
@@ -104,6 +166,9 @@
   width: 3px;
   border-radius: 0 var(--r-pill) var(--r-pill) 0;
   background: var(--gradient);
+}
+.cat-item-wrapper {
+  position: relative;
 }
 
 /* Parent with active child - subtle highlight */

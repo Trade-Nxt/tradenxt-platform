@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react'
 import { CategoryIcon } from './CategoryIcon'
+import { useCart } from '../cart/CartContext'
+import type { Product } from '../types'
 import './CategorySidebar.css'
 
 interface Props {
@@ -8,6 +10,7 @@ interface Props {
   onSelect: (c: string) => void
   counts: Record<string, number>
   total: number
+  products: Product[]
 }
 
 interface CategoryNode {
@@ -75,6 +78,16 @@ function getTotalCount(node: CategoryNode, counts: Record<string, number>): numb
   return total
 }
 
+/**
+ * Get all products in a category (including subcategories)
+ */
+function getProductsInCategory(categoryPath: string, products: Product[]): Product[] {
+  if (categoryPath === 'All') return products
+  return products.filter(p => 
+    p.category === categoryPath || p.category.startsWith(categoryPath + ' > ')
+  )
+}
+
 interface CategoryItemProps {
   node: CategoryNode
   counts: Record<string, number>
@@ -83,9 +96,23 @@ interface CategoryItemProps {
   depth: number
   expandedPaths: Set<string>
   toggleExpand: (path: string) => void
+  products: Product[]
+  onToggleCategory: (categoryPath: string) => void
+  selectedCategories: Set<string>
 }
 
-function CategoryItem({ node, counts, active, onSelect, depth, expandedPaths, toggleExpand }: CategoryItemProps) {
+function CategoryItem({ 
+  node, 
+  counts, 
+  active, 
+  onSelect, 
+  depth, 
+  expandedPaths, 
+  toggleExpand,
+  products,
+  onToggleCategory,
+  selectedCategories
+}: CategoryItemProps) {
   const hasChildren = node.children.length > 0
   const isExpanded = expandedPaths.has(node.fullPath)
   const totalCount = getTotalCount(node, counts)
@@ -94,6 +121,9 @@ function CategoryItem({ node, counts, active, onSelect, depth, expandedPaths, to
   const isActive = active === node.fullPath
   const isDescendantActive = active.startsWith(node.fullPath + ' > ')
   
+  // Check if this category is selected
+  const isChecked = selectedCategories.has(node.fullPath)
+  
   const handleClick = () => {
     if (hasChildren) {
       toggleExpand(node.fullPath)
@@ -101,30 +131,52 @@ function CategoryItem({ node, counts, active, onSelect, depth, expandedPaths, to
     onSelect(node.fullPath)
   }
 
+  const handleCheckboxClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    onToggleCategory(node.fullPath)
+  }
+
   return (
     <>
-      <button
-        type="button"
-        className={`cat-item ${isActive ? 'active' : ''} ${isDescendantActive ? 'has-active-child' : ''}`}
-        style={{ paddingLeft: depth === 0 ? '12px' : `${12 + depth * 16}px` }}
-        aria-current={isActive}
-        onClick={handleClick}
-      >
-        {depth === 0 && (
-          <span className="cat-icon" aria-hidden="true">
-            <CategoryIcon category={node.name} />
+      <div className={`cat-item-wrapper ${isActive ? 'active' : ''} ${isDescendantActive ? 'has-active-child' : ''}`}>
+        <button
+          type="button"
+          className="cat-checkbox"
+          onClick={handleCheckboxClick}
+          aria-label={`Select all products in ${node.name}`}
+          title={`Add all ${totalCount} products to enquiry`}
+        >
+          <span className={`cat-checkbox-box ${isChecked ? 'checked' : ''}`}>
+            {isChecked && (
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m5 12 5 5L20 7"/>
+              </svg>
+            )}
           </span>
-        )}
-        <span className="cat-label">{node.name}</span>
-        {hasChildren && (
-          <span className={`cat-expand ${isExpanded ? 'expanded' : ''}`} aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m6 9 6 6 6-6"/>
-            </svg>
-          </span>
-        )}
-        <span className="cat-count">{totalCount}</span>
-      </button>
+        </button>
+        <button
+          type="button"
+          className={`cat-item ${isActive ? 'active' : ''}`}
+          style={{ paddingLeft: depth === 0 ? '8px' : `${8 + depth * 12}px` }}
+          aria-current={isActive}
+          onClick={handleClick}
+        >
+          {depth === 0 && (
+            <span className="cat-icon" aria-hidden="true">
+              <CategoryIcon category={node.name} />
+            </span>
+          )}
+          <span className="cat-label">{node.name}</span>
+          {hasChildren && (
+            <span className={`cat-expand ${isExpanded ? 'expanded' : ''}`} aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </span>
+          )}
+          <span className="cat-count">{totalCount}</span>
+        </button>
+      </div>
       
       {hasChildren && isExpanded && (
         <div className="cat-children">
@@ -138,6 +190,9 @@ function CategoryItem({ node, counts, active, onSelect, depth, expandedPaths, to
               depth={depth + 1}
               expandedPaths={expandedPaths}
               toggleExpand={toggleExpand}
+              products={products}
+              onToggleCategory={onToggleCategory}
+              selectedCategories={selectedCategories}
             />
           ))}
         </div>
@@ -146,8 +201,12 @@ function CategoryItem({ node, counts, active, onSelect, depth, expandedPaths, to
   )
 }
 
-export function CategorySidebar({ categories, active, onSelect, counts, total }: Props) {
+export function CategorySidebar({ categories, active, onSelect, counts, total, products }: Props) {
   const [open, setOpen] = useState(false)
+  const { add, removeMany, qtyFor, clear } = useCart()
+  
+  // Track which categories have all their products added
+  const [selectedCategories, setSelectedCategories] = useState<Set<string>>(new Set())
   
   // Track which parent categories are expanded
   const [expandedPaths, setExpandedPaths] = useState<Set<string>>(() => {
@@ -179,6 +238,52 @@ export function CategorySidebar({ categories, active, onSelect, counts, total }:
       }
       return next
     })
+  }
+  
+  const handleToggleCategory = (categoryPath: string) => {
+    const categoryProducts = getProductsInCategory(categoryPath, products)
+    const isCurrentlySelected = selectedCategories.has(categoryPath)
+    
+    if (isCurrentlySelected) {
+      // Remove all products in this category from cart (single batch update)
+      const itemCodesToRemove = categoryProducts.map(p => p.itemCode)
+      removeMany(itemCodesToRemove)
+      setSelectedCategories(prev => {
+        const next = new Set(prev)
+        next.delete(categoryPath)
+        return next
+      })
+    } else {
+      // Add all products in this category to cart with their MOQ
+      categoryProducts.forEach(p => {
+        if (qtyFor(p.itemCode) === 0) {
+          add(p.itemCode, p.moq)
+        }
+      })
+      setSelectedCategories(prev => {
+        const next = new Set(prev)
+        next.add(categoryPath)
+        return next
+      })
+    }
+  }
+  
+  const handleToggleAll = () => {
+    const isAllSelected = selectedCategories.has('All')
+    
+    if (isAllSelected) {
+      // Clear the entire cart
+      clear()
+      setSelectedCategories(new Set())
+    } else {
+      // Add all products to cart
+      products.forEach(p => {
+        if (qtyFor(p.itemCode) === 0) {
+          add(p.itemCode, p.moq)
+        }
+      })
+      setSelectedCategories(new Set(['All']))
+    }
   }
   
   const categoryTree = useMemo(
@@ -219,25 +324,42 @@ export function CategorySidebar({ categories, active, onSelect, counts, total }:
         </div>
         <nav className="cat-list">
           {/* All products */}
-          <button
-            type="button"
-            className={`cat-item ${active === 'All' ? 'active' : ''}`}
-            aria-current={active === 'All'}
-            onClick={handleSelectAll}
-          >
-            <span className="cat-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"
-                strokeLinejoin="round">
-                <rect x="4" y="4" width="7" height="7" rx="1.4" />
-                <rect x="13" y="4" width="7" height="7" rx="1.4" />
-                <rect x="4" y="13" width="7" height="7" rx="1.4" />
-                <rect x="13" y="13" width="7" height="7" rx="1.4" />
-              </svg>
-            </span>
-            <span className="cat-label">All</span>
-            <span className="cat-count">{total}</span>
-          </button>
+          <div className={`cat-item-wrapper ${active === 'All' ? 'active' : ''}`}>
+            <button
+              type="button"
+              className="cat-checkbox"
+              onClick={handleToggleAll}
+              aria-label="Select all products"
+              title={`Add all ${total} products to enquiry`}
+            >
+              <span className={`cat-checkbox-box ${selectedCategories.has('All') ? 'checked' : ''}`}>
+                {selectedCategories.has('All') && (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m5 12 5 5L20 7"/>
+                  </svg>
+                )}
+              </span>
+            </button>
+            <button
+              type="button"
+              className={`cat-item ${active === 'All' ? 'active' : ''}`}
+              aria-current={active === 'All'}
+              onClick={handleSelectAll}
+            >
+              <span className="cat-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"
+                  strokeLinejoin="round">
+                  <rect x="4" y="4" width="7" height="7" rx="1.4" />
+                  <rect x="13" y="4" width="7" height="7" rx="1.4" />
+                  <rect x="4" y="13" width="7" height="7" rx="1.4" />
+                  <rect x="13" y="13" width="7" height="7" rx="1.4" />
+                </svg>
+              </span>
+              <span className="cat-label">All</span>
+              <span className="cat-count">{total}</span>
+            </button>
+          </div>
           
           {/* Category tree */}
           {categoryTree.map(node => (
@@ -253,6 +375,9 @@ export function CategorySidebar({ categories, active, onSelect, counts, total }:
               depth={0}
               expandedPaths={expandedPaths}
               toggleExpand={toggleExpand}
+              products={products}
+              onToggleCategory={handleToggleCategory}
+              selectedCategories={selectedCategories}
             />
           ))}
         </nav>

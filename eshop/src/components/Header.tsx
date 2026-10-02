@@ -83,8 +83,13 @@ export function Header({ onOpenEnquiry, query, onQuery }: Props) {
   return (
     <header className={`header ${scrolled ? 'scrolled' : ''}`}>
       <div className="container header-inner">
-        {/* -- Logo lockup + portal title on the left -- */}
+        {/* -- Back button + Logo lockup + portal title on the left -- */}
         <div className="portal-title">
+          <a className="back-btn" href="/" aria-label="Back to TradeNXT home">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+          </a>
           <a className="brand" href="/" aria-label="TradeNXT home">
             <img
               className="brand-logo"

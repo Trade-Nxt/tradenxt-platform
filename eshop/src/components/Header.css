@@ -40,8 +40,29 @@
 .portal-title {
   display: flex;
   align-items: center;
-  gap: var(--s-4);
+  gap: var(--s-3);
   flex-shrink: 0;
+}
+
+/* -- Back button -- */
+.back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(150, 180, 255, 0.1);
+  color: #b9c6e6;
+  transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast);
+}
+.back-btn:hover {
+  background: rgba(150, 180, 255, 0.2);
+  color: #ffffff;
+  transform: translateX(-2px);
+}
+.back-btn:active {
+  transform: translateX(-4px) scale(0.95);
 }
 .portal-name {
   display: inline-flex;

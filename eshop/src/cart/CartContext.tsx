@@ -22,6 +22,7 @@ interface CartContextValue {
   add: (itemCode: string, qty: number) => void
   setQty: (itemCode: string, qty: number) => void
   remove: (itemCode: string) => void
+  removeMany: (itemCodes: string[]) => void
   clear: () => void
 }
 
@@ -102,6 +103,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setLines((prev) => prev.filter((l) => l.itemCode !== itemCode))
   }, [])
 
+  const removeMany = useCallback((itemCodes: string[]) => {
+    const codeSet = new Set(itemCodes)
+    setLines((prev) => prev.filter((l) => !codeSet.has(l.itemCode)))
+  }, [])
+
   const clear = useCallback(() => setLines([]), [])
 
   const qtyFor = useCallback(
@@ -118,9 +124,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       add,
       setQty,
       remove,
+      removeMany,
       clear,
     }),
-    [lines, qtyFor, add, setQty, remove, clear],
+    [lines, qtyFor, add, setQty, remove, removeMany, clear],
   )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

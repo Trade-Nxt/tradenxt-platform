@@ -149,6 +149,7 @@ export function Catalogue({
           onSelect={onSelectCategory}
           counts={counts}
           total={totalForQuery}
+          products={products}
         />
 
         <div className="catalogue-main">
