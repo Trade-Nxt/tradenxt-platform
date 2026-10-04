@@ -38,20 +38,33 @@ if (existsSync(eshopDir)) {
 
   // VITE_BASE drives eshop/vite.config.ts base (sub-path asset URLs).
   //
-  // VITE_API_BASE is derived from SERVER_URL (an Amplify environment variable,
-  // sourced from Amazon secrets, the SAME var the backend uses). The eshop's
-  // price-discovery API is mounted at /eshop-api on the backend, so the base
-  // the browser calls is `${SERVER_URL}/eshop-api`. Deriving it here at build
-  // time means ONE codebase builds correctly for dev/uat/prod — Amplify sets
-  // SERVER_URL per branch and this picks it up. If SERVER_URL is unset (e.g. a
-  // local `npm run build`), we leave VITE_API_BASE empty so the eshop falls
-  // back to its relative `/api` default via the Vite dev proxy.
-  const serverUrl = (process.env.SERVER_URL || '').replace(/\/+$/, '');
-  const eshopApiBase = serverUrl ? `${serverUrl}/eshop-api` : '';
+  // VITE_API_BASE is derived from SERVER_BASE_URL — the Amplify environment
+  // variable the backend already defines (e.g.
+  // "https://api-dev.tradenxt.in/api/v1"). The eshop's price-discovery API is
+  // mounted at /eshop-api on the backend HOST ROOT (see tradenxt-server
+  // app.js: `app.use('/eshop-api', ...)`), NOT under /api/v1. So we take the
+  // ORIGIN of SERVER_BASE_URL and append /eshop-api — any path on the env var
+  // (/api/v1, /api, trailing slash) is stripped. Deriving it here at build
+  // time means ONE codebase builds correctly for dev/uat/prod: Amplify sets
+  // SERVER_BASE_URL per branch and this picks it up. If it's unset (e.g. a
+  // local `npm run build`), VITE_API_BASE stays empty and the eshop falls back
+  // to its relative `/api` default via the Vite dev proxy.
+  const rawServerBase = process.env.SERVER_BASE_URL || '';
+  let eshopApiBase = '';
+  if (rawServerBase) {
+    try {
+      // Keep only scheme + host (+ port), drop /api/v1 or any other path.
+      const origin = new URL(rawServerBase).origin;
+      eshopApiBase = `${origin}/eshop-api`;
+    } catch {
+      // Not a full URL — fall back to a naive strip of a trailing /api* path.
+      eshopApiBase = `${rawServerBase.replace(/\/api(\/v\d+)?\/?$/, '').replace(/\/+$/, '')}/eshop-api`;
+    }
+  }
   console.log(
     eshopApiBase
-      ? `eshop VITE_API_BASE resolved from SERVER_URL → ${eshopApiBase}`
-      : 'SERVER_URL not set — eshop will use its relative /api default',
+      ? `eshop VITE_API_BASE resolved from SERVER_BASE_URL (${rawServerBase}) → ${eshopApiBase}`
+      : 'SERVER_BASE_URL not set — eshop will use its relative /api default',
   );
 
   execSync('npm run build', {
