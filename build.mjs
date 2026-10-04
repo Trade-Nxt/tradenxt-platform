@@ -52,14 +52,14 @@ if (existsSync(eshopDir)) {
   // the deployed site still works instead of silently using the relative /api
   // (which 404s against the static host). Set the right env var in the Amplify
   // console to override the fallback for uat/prod.
-  // TEMPORARY DIAGNOSTIC: fallback origins intentionally set to a bogus host.
-  // If the deployed eshop calls https://FALLBACK-NOT-ENV.tradenxt.in/eshop-api,
-  // then NO env var reached the build and the fallback is being used. If it
-  // calls api-dev.tradenxt.in, the env var (VITE_API_BASE_URL / SERVER_BASE_URL)
-  // is working. Revert these to the real hosts once confirmed.
+  // Per-branch fallback origins. CONFIRMED (Oct 2026): Amplify does NOT expose
+  // VITE_API_BASE_URL / SERVER_BASE_URL to this frontend build, so these
+  // fallbacks are what actually drive the deployed eshop. They MUST stay
+  // accurate per environment. If an env var is ever added to the Amplify
+  // console for this app, it takes priority over these (see originCandidates).
   const BRANCH_ORIGIN_FALLBACK = {
-    uat: 'https://fallback-not-env.tradenxt.in',
-    dev: 'https://fallback-not-env.tradenxt.in',
+    uat: 'https://api-uat.tradenxt.in',
+    dev: 'https://api-dev.tradenxt.in',
   };
 
   const originCandidates = [
