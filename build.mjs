@@ -38,33 +38,50 @@ if (existsSync(eshopDir)) {
 
   // VITE_BASE drives eshop/vite.config.ts base (sub-path asset URLs).
   //
-  // VITE_API_BASE is derived from SERVER_BASE_URL — the Amplify environment
-  // variable the backend already defines (e.g.
-  // "https://api-dev.tradenxt.in/api/v1"). The eshop's price-discovery API is
-  // mounted at /eshop-api on the backend HOST ROOT (see tradenxt-server
-  // app.js: `app.use('/eshop-api', ...)`), NOT under /api/v1. So we take the
-  // ORIGIN of SERVER_BASE_URL and append /eshop-api — any path on the env var
-  // (/api/v1, /api, trailing slash) is stripped. Deriving it here at build
-  // time means ONE codebase builds correctly for dev/uat/prod: Amplify sets
-  // SERVER_BASE_URL per branch and this picks it up. If it's unset (e.g. a
-  // local `npm run build`), VITE_API_BASE stays empty and the eshop falls back
-  // to its relative `/api` default via the Vite dev proxy.
-  const rawServerBase = process.env.SERVER_BASE_URL || '';
-  let eshopApiBase = '';
-  if (rawServerBase) {
+  // The eshop's price-discovery API is mounted at /eshop-api on the backend
+  // HOST ROOT (see tradenxt-server app.js: `app.use('/eshop-api', ...)`), NOT
+  // under /api/v1. We need the backend ORIGIN, then append /eshop-api.
+  //
+  // We resolve the origin from the first env var that is actually present in
+  // the build environment, trying the names most likely to be set in Amplify:
+  //   VITE_API_BASE_URL  — Vite-style var (matches tradenxt-web's convention)
+  //   SERVER_BASE_URL    — the backend's own base (e.g. ".../api/v1")
+  //   VITE_ESHOP_API_BASE / ESHOP_API_BASE — explicit overrides, if ever set
+  // Any path on the value (/api/v1, /api, trailing slash) is stripped to the
+  // origin. If NONE are set, we fall back to a per-branch hardcoded origin so
+  // the deployed site still works instead of silently using the relative /api
+  // (which 404s against the static host). Set the right env var in the Amplify
+  // console to override the fallback for uat/prod.
+  const BRANCH_ORIGIN_FALLBACK = {
+    uat: 'https://api-uat.tradenxt.in',
+    dev: 'https://api-dev.tradenxt.in',
+  };
+
+  const originCandidates = [
+    process.env.VITE_API_BASE_URL,
+    process.env.SERVER_BASE_URL,
+    process.env.VITE_ESHOP_API_BASE,
+    process.env.ESHOP_API_BASE,
+  ].filter(Boolean);
+
+  const toOrigin = (raw) => {
     try {
-      // Keep only scheme + host (+ port), drop /api/v1 or any other path.
-      const origin = new URL(rawServerBase).origin;
-      eshopApiBase = `${origin}/eshop-api`;
+      return new URL(raw).origin;
     } catch {
-      // Not a full URL — fall back to a naive strip of a trailing /api* path.
-      eshopApiBase = `${rawServerBase.replace(/\/api(\/v\d+)?\/?$/, '').replace(/\/+$/, '')}/eshop-api`;
+      // Not a full URL — strip a trailing /api or /api/v1 path if present.
+      return raw.replace(/\/api(\/v\d+)?\/?$/, '').replace(/\/+$/, '');
     }
-  }
+  };
+
+  let originSource = originCandidates[0] ? 'env var' : `branch fallback (${branch})`;
+  const resolvedOrigin = originCandidates.length
+    ? toOrigin(originCandidates[0])
+    : (BRANCH_ORIGIN_FALLBACK[branch] || BRANCH_ORIGIN_FALLBACK.dev);
+
+  const eshopApiBase = `${resolvedOrigin}/eshop-api`;
   console.log(
-    eshopApiBase
-      ? `eshop VITE_API_BASE resolved from SERVER_BASE_URL (${rawServerBase}) → ${eshopApiBase}`
-      : 'SERVER_BASE_URL not set — eshop will use its relative /api default',
+    `eshop VITE_API_BASE → ${eshopApiBase}  (from ${originSource}` +
+      (originCandidates[0] ? `: ${originCandidates[0]}` : '') + ')',
   );
 
   execSync('npm run build', {
