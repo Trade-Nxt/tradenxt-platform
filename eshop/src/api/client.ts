@@ -21,14 +21,15 @@ import { ErrorCodes } from '../shared/api-contracts'
 import { PRODUCTS } from '../data/catalogue'
 import type { Product } from '../types'
 
-// API base. Defaults to the relative `/api` (same-domain deploy: serve the
-// SPA and reverse-proxy /api to the backend — no config needed). For a
-// separate-domain deploy, set VITE_API_BASE at build time to the backend's
-// base URL (e.g. https://api.tradenxt.in/api). A trailing slash is trimmed so
-// path concatenation stays correct. Cross-origin also needs CORS on the backend.
-// Use `||` not `??`: Vite reads an unset OR empty `VITE_API_BASE` as '', and
-// an empty base would drop the `/api` prefix (requests would hit `/catalogue`
-// and 404 against the SPA). Any falsy value → the relative `/api` default.
+// API base. In production the platform build (build.mjs) injects VITE_API_BASE
+// derived from SERVER_URL (→ `${SERVER_URL}/eshop-api`), so the browser calls
+// the backend's absolute URL directly (CORS is enabled on the backend). When
+// VITE_API_BASE is unset/empty — e.g. local dev or a bare `npm run build` —
+// this falls back to the relative `/api`, which the Vite dev proxy rewrites to
+// the backend's /eshop-api. A trailing slash is trimmed so path concatenation
+// stays correct. Use `||` not `??`: Vite reads an unset OR empty value as '',
+// and an empty base would drop the `/api` prefix (requests would hit
+// `/catalogue` and 404 against the SPA). Any falsy value → the relative `/api`.
 const API_BASE = (import.meta.env.VITE_API_BASE || '/api').replace(/\/+$/, '')
 
 /** Force stub mode explicitly (e.g. demos). Otherwise we auto-detect. */

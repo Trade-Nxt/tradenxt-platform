@@ -36,12 +36,28 @@ if (existsSync(eshopDir)) {
     execSync('npm install', { cwd: eshopDir, stdio: 'inherit' });
   }
 
-  // VITE_BASE drives eshop/vite.config.ts base; production mode auto-loads
-  // eshop/.env.production (VITE_API_BASE → tradenxt-server /eshop-api).
+  // VITE_BASE drives eshop/vite.config.ts base (sub-path asset URLs).
+  //
+  // VITE_API_BASE is derived from SERVER_URL (an Amplify environment variable,
+  // sourced from Amazon secrets, the SAME var the backend uses). The eshop's
+  // price-discovery API is mounted at /eshop-api on the backend, so the base
+  // the browser calls is `${SERVER_URL}/eshop-api`. Deriving it here at build
+  // time means ONE codebase builds correctly for dev/uat/prod — Amplify sets
+  // SERVER_URL per branch and this picks it up. If SERVER_URL is unset (e.g. a
+  // local `npm run build`), we leave VITE_API_BASE empty so the eshop falls
+  // back to its relative `/api` default via the Vite dev proxy.
+  const serverUrl = (process.env.SERVER_URL || '').replace(/\/+$/, '');
+  const eshopApiBase = serverUrl ? `${serverUrl}/eshop-api` : '';
+  console.log(
+    eshopApiBase
+      ? `eshop VITE_API_BASE resolved from SERVER_URL → ${eshopApiBase}`
+      : 'SERVER_URL not set — eshop will use its relative /api default',
+  );
+
   execSync('npm run build', {
     cwd: eshopDir,
     stdio: 'inherit',
-    env: { ...process.env, VITE_BASE: '/eshop/' },
+    env: { ...process.env, VITE_BASE: '/eshop/', VITE_API_BASE: eshopApiBase },
   });
 
   // Place the built storefront under the platform output at /eshop.
