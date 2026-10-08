@@ -11,6 +11,16 @@ export default defineConfig({
     }
   },
   server: {
-    port: 5176
+    port: 5176,
+    proxy: {
+      // Serve eshop at /eshop/ by proxying to the eshop dev server (port 5173)
+      // This creates a single-origin dev experience matching production
+      '/eshop': {
+        target: 'http://localhost:5173',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/eshop/, ''),
+        ws: true, // WebSocket support for HMR
+      },
+    },
   }
 })

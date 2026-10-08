@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --mode localdev",
+    "dev": "concurrently -n platform,eshop -c blue,green \"vite --mode localdev\" \"npm run dev --prefix eshop\"",
+    "dev:platform": "vite --mode localdev",
     "build": "node ./build.mjs",
     "build:dev": "vite build --mode development",
     "build:uat": "vite build --mode uat",
@@ -30,6 +31,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "concurrently": "^8.2.2",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vite-tsconfig-paths": "^6.0.2"

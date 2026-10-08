@@ -10,7 +10,7 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/eshop" element={<EshopPage />} />
+        <Route path="/pricediscovery" element={<EshopPage />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>

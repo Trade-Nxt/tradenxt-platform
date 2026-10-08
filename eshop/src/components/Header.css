@@ -1,0 +1,226 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  /* Taller at rest, compresses on scroll for an "alive" feel. */
+  height: 104px;
+  /* Dark navy top bar — the deep blue shade from the earlier dark theme. */
+  background: #0d1220;
+  border-bottom: 1px solid transparent;
+  /* Promote to its own compositor layer so the frosted blur is cached and
+     doesn't repaint every scroll frame. */
+  will-change: height, background;
+  transform: translateZ(0);
+  contain: layout paint;
+  transition: height var(--t-base) var(--ease-out-expo),
+    background var(--t-base) var(--ease-out-quart),
+    box-shadow var(--t-base) var(--ease-out-quart),
+    border-color var(--t-base) var(--ease-out-quart);
+}
+.header.scrolled {
+  height: 76px;
+  background: rgba(13, 18, 32, 0.82);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  border-bottom-color: rgba(150, 180, 255, 0.14);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+}
+
+.header-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  /* Full available width — no max-width cap on the top bar. */
+  max-width: none;
+  width: 100%;
+}
+
+/* -- Portal title: name + highlighted box -- */
+.portal-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-shrink: 0;
+}
+
+/* -- Back button -- */
+.back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(150, 180, 255, 0.1);
+  color: #b9c6e6;
+  transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast);
+}
+.back-btn:hover {
+  background: rgba(150, 180, 255, 0.2);
+  color: #ffffff;
+  transform: translateX(-2px);
+}
+.back-btn:active {
+  transform: translateX(-4px) scale(0.95);
+}
+.portal-name {
+  display: inline-flex;
+  align-items: flex-start;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.portal-name .tm {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+/* Highlighted box beside the name — light text on the dark bar */
+.portal-badge {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #eaf1ff;
+  padding: 9px 18px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(105deg, rgba(52, 208, 240, 0.22), rgba(154, 123, 240, 0.22));
+  box-shadow: inset 0 0 0 1px rgba(150, 180, 255, 0.28);
+  white-space: nowrap;
+}
+
+/* -- Logo lockup on the right -- */
+.brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: transform var(--t-fast) var(--spring);
+}
+.brand:hover { transform: scale(1.03); }
+.brand-logo {
+  height: 46px;
+  width: auto;
+  display: block;
+  transition: height var(--t-base) var(--ease-out-expo);
+}
+.header.scrolled .brand-logo { height: 38px; }
+
+/* -- Actions area -- */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-left: auto;
+}
+
+/* -- Header search: collapses to an icon, expands on scroll/click -- */
+.header-search {
+  display: flex;
+  align-items: center;
+  background: rgba(150, 180, 255, 0.1);
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px rgba(150, 180, 255, 0.18);
+  overflow: hidden;
+  /* Hidden until the page is scrolled past the hero search. */
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: max-width var(--t-base) var(--ease-out-expo),
+    opacity var(--t-base) var(--ease-out-quart),
+    transform var(--t-base) var(--ease-out-expo),
+    box-shadow var(--t-base) var(--ease-out-quart);
+  pointer-events: none;
+}
+.header-search.available {
+  max-width: 44px;
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+.header-search.available.expanded {
+  max-width: 260px;
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft);
+}
+.header-search-toggle {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: #b9c6e6;
+  display: grid;
+  place-items: center;
+  transition: color var(--t-fast) var(--ease-out-quart);
+}
+.header-search-toggle:hover { color: #ffffff; }
+.header-search.expanded .header-search-toggle { color: var(--brand-1); }
+.header-search-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #eaf1ff;
+  width: 100%;
+  padding: 0 14px 0 0;
+  min-width: 0;
+}
+.header-search-input::placeholder { color: #7d8bb0; }
+
+/* -- Enquiry button -- */
+.enquiry-btn {
+  flex-shrink: 0;
+  transition: transform var(--t-fast) var(--spring),
+    background var(--t-fast) var(--ease-out-quart),
+    box-shadow var(--t-base) var(--ease-out-quart);
+}
+.enquiry-btn:hover { transform: scale(1.02); }
+.enquiry-btn:active { transform: scale(0.97); }
+
+.enquiry-btn.pulse { animation: enquiry-pulse 520ms var(--spring); }
+@keyframes enquiry-pulse {
+  0% { box-shadow: 0 2px 14px var(--accent-glow); }
+  40% { box-shadow: 0 0 0 6px var(--accent-soft), 0 6px 22px var(--accent-glow); }
+  100% { box-shadow: 0 2px 14px var(--accent-glow); }
+}
+/* One-time glow the first time a user adds anything. */
+.enquiry-btn.first-glow { animation: first-glow 2.2s var(--ease-out-quart); }
+@keyframes first-glow {
+  0%, 100% { box-shadow: 0 2px 14px var(--accent-glow); }
+  20%, 60% { box-shadow: 0 0 0 5px var(--accent-soft), 0 6px 24px var(--accent-glow); }
+}
+
+.enquiry-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.enquiry-count.bump { animation: count-bump 420ms var(--spring); }
+@keyframes count-bump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 820px) {
+  .portal-badge { display: none; }
+}
+@media (max-width: 640px) {
+  .header { height: 72px; }
+  .header.scrolled { height: 62px; }
+  .portal-name { font-size: 18px; }
+  .brand-logo { height: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand:hover { transform: none; }
+  .enquiry-btn:hover,
+  .enquiry-btn:active { transform: none; }
+}

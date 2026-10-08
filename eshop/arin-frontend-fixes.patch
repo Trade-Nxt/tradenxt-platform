@@ -1,0 +1,160 @@
+From 9796cfdeeea659f31a084100e0c67c75b277c273 Mon Sep 17 00:00:00 2001
+From: Sarthak Gupta <sarthakgupta5390@gmail.com>
+Date: Fri, 18 Sep 2026 16:11:18 +0530
+Subject: [PATCH 1/2] Fix silent stub fallback on non-JSON backend responses
+
+The apiFetch fallback treated any non-JSON response the same as a
+network error, silently returning stub data. That masks a backend 500
+with an HTML error page as a successful stubbed response, so a buyer
+whose RFQ hit a real backend failure sees a success flow with no OTP
+ever arriving.
+
+Now: non-JSON responses throw with status code and content-type in
+the message. Stub fallback remains for VITE_API_STUB=1 and true
+network errors, where it is the intended behavior.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ src/api/client.ts | 14 ++++++++++----
+ 1 file changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/src/api/client.ts b/src/api/client.ts
+index 90a5fad..40a0bbb 100644
+--- a/src/api/client.ts
++++ b/src/api/client.ts
+@@ -62,11 +62,17 @@ async function apiFetch<T>(
+     return stub()
+   }
+ 
+-  // A dev server with no /api backend often returns the SPA HTML (200) or a
+-  // 404/501 for unknown routes. Treat non-JSON as "no backend" → stub.
+-  const contentType = res.headers.get('content-type') ?? ''
++  // A real response came back. If it is not JSON, the backend is there but
++  // unhealthy — an HTML error page, a proxy fault, a gateway timeout.
++  // Falling back to the stub here would dress that failure up as success:
++  // the buyer gets a stubbed rfqId and waits for an OTP that will never
++  // arrive. Fail loudly, carrying enough detail to debug.
++  const contentType = res.headers.get('content-type') ?? '(none)'
+   if (!contentType.includes('application/json')) {
+-    return stub()
++    throw new ApiClientError(
++      ErrorCodes.INTERNAL,
++      `Unexpected non-JSON response from ${path} (HTTP ${res.status}, content-type: ${contentType}).`,
++    )
+   }
+ 
+   const body = (await res.json()) as unknown
+-- 
+2.55.0.windows.3
+
+
+From 13e12367e6a2064327984edee84f845479b42602 Mon Sep 17 00:00:00 2001
+From: Sarthak Gupta <sarthakgupta5390@gmail.com>
+Date: Fri, 18 Sep 2026 16:12:16 +0530
+Subject: [PATCH 2/2] Sync frontend contract with backend main (0bdd9e8)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Backend shipped tasks 3, 4, 5 and 7 after this contract was last
+synced. Adds error codes the buyer can now legitimately hit:
+INVALID_EMAIL, WORK_EMAIL_REQUIRED (task 7), RATE_LIMIT_EXCEEDED and
+the RateLimitError interface (task 4), IDEMPOTENCY_KEY_CONFLICT and
+IDEMPOTENCY_REQUEST_IN_PROGRESS (task 3). Adds
+RfqVerifyRequest.idempotencyKey as optional. Removes the deprecated
+IDEMPOTENCY_CONFLICT, which nothing in src/ referenced.
+
+NOT applied: narrowing RfqStartRequest.consent to literal true (task
+5). It fails typecheck —
+
+  src/components/EnquiryDrawer.tsx(420,7): error TS2322:
+  Type 'boolean' is not assignable to type 'true'.
+
+— because buildStartBody closes over a useState(false) boolean, and
+TypeScript does not carry the earlier `if (!consent) return` guard into
+a separately-defined closure. Fixing it is a component change, which is
+outside a contract sync, so the field stays `boolean` with the
+divergence documented inline. Runtime behaviour is unaffected: the
+server rejects anything that is not literal true.
+
+Handling for these codes in the UI is Arin's remaining work — this
+commit only makes them nameable in the type system.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ src/shared/api-contracts.ts | 37 +++++++++++++++++++++++++++++++++++--
+ 1 file changed, 35 insertions(+), 2 deletions(-)
+
+diff --git a/src/shared/api-contracts.ts b/src/shared/api-contracts.ts
+index 5af0fea..6fe891a 100644
+--- a/src/shared/api-contracts.ts
++++ b/src/shared/api-contracts.ts
+@@ -125,7 +125,14 @@ export interface RfqStartRequest {
+   /** 6-digit Indian pincode. */
+   deliveryPincode: string
+   captchaToken: string // Turnstile token
+-  consent: boolean // must be true — gap #6
++  /**
++   * Gap #6. The BACKEND declares this as literal `true`, not `boolean`.
++   * Narrowing it here fails typecheck at EnquiryDrawer.tsx:420, because
++   * buildStartBody closes over a useState(false) boolean. Fixing that is
++   * a component change, out of scope for a contract sync — left for Arin.
++   * Runtime behaviour is unaffected: the server rejects anything but true.
++   */
++  consent: boolean
+   idempotencyKey: string // client-generated UUID — gap #2
+ }
+ 
+@@ -142,6 +149,12 @@ export interface RfqStartResponse {
+ export interface RfqVerifyRequest {
+   rfqId: string
+   code: string // 6 digits
++  /**
++   * Optional for now — gap #2. Send one and a retried verify replays
++   * the original answer instead of re-running the quote engine.
++   * Omit it and the request is simply not deduplicated.
++   */
++  idempotencyKey?: string
+ }
+ 
+ export type RfqVerifyResponse =
+@@ -170,15 +183,35 @@ export interface ApiError {
+   details?: unknown
+ }
+ 
++/**
++ * Body of a 429 from the per-IP rate limiter. `retryAfter` is whole
++ * seconds until the window lets the caller through, and matches the
++ * Retry-After response header on the same reply.
++ */
++export interface RateLimitError {
++  error: typeof ErrorCodes.RATE_LIMIT_EXCEEDED
++  message: string
++  retryAfter: number
++}
++
+ /** Known error codes — keep in sync between frontend + backend */
+ export const ErrorCodes = {
+   INVALID_PAYLOAD: 'INVALID_PAYLOAD',
++  /** Address is malformed — not a judgement about the domain. */
++  INVALID_EMAIL: 'INVALID_EMAIL',
++  /** Address is well-formed but a consumer or throwaway mailbox. */
++  WORK_EMAIL_REQUIRED: 'WORK_EMAIL_REQUIRED',
+   CAPTCHA_FAILED: 'CAPTCHA_FAILED',
+   CONSENT_REQUIRED: 'CONSENT_REQUIRED',
+   INVALID_ITEM: 'INVALID_ITEM',
+   MOQ_VIOLATION: 'MOQ_VIOLATION',
+   RATE_LIMITED: 'RATE_LIMITED',
+-  IDEMPOTENCY_CONFLICT: 'IDEMPOTENCY_CONFLICT',
++  /** Per-IP sliding-window limit hit. Carries retryAfter + a Retry-After header. */
++  RATE_LIMIT_EXCEEDED: 'RATE_LIMIT_EXCEEDED',
++  /** Key reused with a different request body. */
++  IDEMPOTENCY_KEY_CONFLICT: 'IDEMPOTENCY_KEY_CONFLICT',
++  /** Same key and body, but the first request is still running. */
++  IDEMPOTENCY_REQUEST_IN_PROGRESS: 'IDEMPOTENCY_REQUEST_IN_PROGRESS',
+   INVALID_CODE: 'INVALID_CODE',
+   OTP_EXPIRED: 'OTP_EXPIRED',
+   TOO_MANY_ATTEMPTS: 'TOO_MANY_ATTEMPTS',
+-- 
+2.55.0.windows.3
+

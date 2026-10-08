@@ -1,0 +1,228 @@
+/* Product Card - TradeNXT Style - Vertical/Narrow */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  transition: box-shadow var(--t-base) var(--ease-out-expo),
+    transform var(--t-base) var(--ease-out-expo);
+  will-change: transform;
+  height: 100%;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.12);
+}
+
+/* Stock badge - positioned top left */
+.card-stock-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+}
+
+/* Image placeholder area */
+.card-media {
+  position: relative;
+  height: 120px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.card-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+}
+
+.card-media-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #94a3b8;
+}
+
+.card-media-placeholder svg {
+  width: 40px;
+  height: 40px;
+  opacity: 0.4;
+}
+
+.card-media-placeholder span {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Card body */
+.card-body {
+  padding: 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+.card-brand {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.card-name {
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-uom {
+  font-weight: 400;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.card-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #64748b;
+  margin: 2px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.see-more {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #0ea5e9;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline;
+}
+
+.see-more:hover {
+  text-decoration: underline;
+}
+
+/* Category tag */
+.card-category-tag {
+  display: inline-block;
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 11px;
+  color: #0ea5e9;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-category-tag:hover {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Card footer */
+.card-foot {
+  padding: 0 12px 12px;
+  flex-shrink: 0;
+}
+
+/* Add to Enquiry button - gradient style */
+.card-add-btn {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 50%, #3b82f6 100%);
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.card-add-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+}
+
+.card-add-btn:active {
+  transform: translateY(0);
+}
+
+.card-add-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.card-add-btn .add-label,
+.card-add-btn .add-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.2s ease, transform 0.3s ease;
+}
+
+.card-add-btn .add-check {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.card-add-btn.added .add-label {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.card-add-btn.added .add-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.card-add-btn.added {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+/* Quantity stepper in card */
+.card-foot .qty-stepper {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Reveal animation - removed for instant load */
+
+/* Stock badge smaller */
+.card-stock-badge .pill {
+  font-size: 10px;
+  padding: 3px 8px;
+}
