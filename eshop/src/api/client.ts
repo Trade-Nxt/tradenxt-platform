@@ -124,7 +124,7 @@ export function startRfq(req: RfqStartRequest): Promise<RfqStartResponse> {
     {
       method: 'POST',
       body: JSON.stringify(req),
-      headers: { 'Idempotency-Key': req.idempotencyKey },
+      // idempotencyKey is in the body — no custom header needed.
     },
     () => stubStartRfq(req),
   )
