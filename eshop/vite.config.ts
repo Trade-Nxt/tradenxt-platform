@@ -17,6 +17,9 @@ const base = process.env.VITE_BASE || '/'
 export default defineConfig({
   base,
   plugins: [react()],
+  resolve: {
+    dedupe: ['react', 'react-dom'],
+  },
   server: {
     port: 5173,
     // Proxy API calls to the price-discovery backend. In single-origin mode,
