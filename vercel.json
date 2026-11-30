@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/eshop/((?!assets/).*)", "destination": "/eshop/index.html" },
+    { "source": "/((?!assets/|eshop/).*)", "destination": "/index.html" }
+  ]
+}
