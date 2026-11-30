@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": "20.x"
+  },
   "scripts": {
     "dev": "concurrently -n platform,eshop -c blue,green \"vite --mode localdev\" \"npm run dev --prefix eshop\"",
     "dev:platform": "vite --mode localdev",
